@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corenya UI — Neon Cyberpunk Bileşen Kütüphanesi</title>
+  <meta name="description" content="Corenya UI: sıfır bağımlılıklı, neon cyberpunk temalı CSS ve JavaScript bileşen kütüphanesi. Butonlar, kartlar, formlar, sekmeler, diyaloglar, toast bildirimleri ve daha fazlası.">
+  <meta name="theme-color" content="#070a12">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="corenya-ui.css">
+  <style>
+    /* ---- Sadece demo sayfasına özel düzen ---- */
+    :root { --demo-side: 256px; }
+    html { scroll-behavior: smooth; background: #070a12; }
+    body { margin: 0; background: #070a12; color: var(--cui-text); font-family: var(--cui-font-body); line-height: 1.6; overflow-x: hidden; }
+    a { color: inherit; }
+    button { font: inherit; }
+    ::selection { background: rgba(0, 240, 255, 0.85); color: #04121a; }
+    :focus-visible { outline: 2px solid var(--cui-cyan); outline-offset: 3px; }
+
+    .demo-bg { position: fixed; inset: 0; z-index: -1; background: radial-gradient(620px 420px at 10% -4%, rgba(0, 240, 255, 0.13), transparent 65%), radial-gradient(540px 400px at 94% 14%, rgba(255, 43, 214, 0.1), transparent 65%), radial-gradient(720px 520px at 50% 105%, rgba(124, 58, 237, 0.14), transparent 70%), linear-gradient(180deg, #070a12, #080c16 45%, #070a12); }
+    .demo-bg::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 85% 55% at 50% 0%, #000, transparent 78%); mask-image: radial-gradient(ellipse 85% 55% at 50% 0%, #000, transparent 78%); }
+
+    .skip-link { position: fixed; top: 10px; left: 10px; z-index: 300; padding: 9px 16px; border-radius: 10px; background: var(--cui-cyan); color: #04121a; font-weight: 700; text-decoration: none; transform: translateY(-160%); transition: transform 0.2s ease; }
+    .skip-link:focus { transform: translateY(0); }
+
+    .demo { display: grid; grid-template-columns: var(--demo-side) minmax(0, 1fr); max-width: 1460px; margin: 0 auto; }
+    .side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 16px; height: 100vh; padding: 26px 20px; overflow-y: auto; border-right: 1px solid rgba(255, 255, 255, 0.06); background: rgba(7, 10, 18, 0.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    .side__brand { display: flex; align-items: center; gap: 10px; font-family: var(--cui-font-display); font-size: 1.14rem; font-weight: 700; text-decoration: none; }
+    .side__brand b { color: var(--cui-cyan); }
+    .side__logo { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, var(--cui-cyan), var(--cui-violet) 55%, var(--cui-pink)); color: #04121a; font-size: 0.88rem; box-shadow: 0 0 24px rgba(0, 240, 255, 0.35); }
+    .side > .cui-badge { align-self: flex-start; }
+    .side__nav { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+    .side__nav a { position: relative; padding: 8px 12px; border-radius: 9px; color: var(--cui-muted); font-size: 0.86rem; font-weight: 500; text-decoration: none; transition: color 0.18s ease, background 0.18s ease; }
+    .side__nav a::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 0; border-radius: 3px; background: var(--cui-cyan); transform: translateY(-50%); transition: height 0.2s ease; }
+    .side__nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.035); }
+    .side__nav a.is-active { color: var(--cui-cyan); background: rgba(0, 240, 255, 0.07); }
+    .side__nav a.is-active::before { height: 16px; }
+    .side__foot { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.07); color: var(--cui-muted); font-size: 0.78rem; }
+    .side__foot a { color: var(--cui-cyan); font-weight: 600; text-decoration: none; }
+    .side__foot a:hover { text-decoration: underline; }
+    .side__foot p { margin: 6px 0 0; font-family: var(--cui-font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .main { min-width: 0; padding: 0 clamp(20px, 4vw, 56px) 70px; }
+    .hero { position: relative; padding: clamp(44px, 6vw, 76px) 0 38px; }
+    .hero__eyebrow { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 16px; color: var(--cui-cyan); font-family: var(--cui-font-mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .hero__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cui-cyan); box-shadow: 0 0 12px var(--cui-cyan); animation: hero-pulse 2s ease-in-out infinite; }
+    .hero h1 { margin: 0 0 14px; font-family: var(--cui-font-display); font-size: clamp(2.7rem, 6vw, 4.5rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.01em; }
+    .hero__lead { max-width: 60ch; margin: 0 0 24px; color: var(--cui-muted); font-size: 1.02rem; line-height: 1.78; }
+    .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+    .hero__meta { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.07); color: var(--cui-muted); font-family: var(--cui-font-mono); font-size: 0.72rem; }
+    .hero__meta b { color: #fff; font-weight: 600; }
+
+    .doc { padding-top: 42px; scroll-margin-top: 10px; }
+    .doc__head { margin-bottom: 22px; }
+    .doc__eyebrow { margin: 0 0 6px; color: var(--cui-cyan); font-family: var(--cui-font-mono); font-size: 0.7rem; letter-spacing: 0.13em; text-transform: uppercase; }
+    .doc h2 { margin: 0 0 8px; font-family: var(--cui-font-display); font-size: clamp(1.55rem, 3vw, 2.05rem); font-weight: 600; line-height: 1.2; }
+    .doc__head p { max-width: 66ch; margin: 0; color: var(--cui-muted); font-size: 0.94rem; line-height: 1.72; }
+    .doc p code, .doc li code, .cui-dialog__body code, .cui-tab-panel code { padding: 0.08em 0.36em; border: 1px solid rgba(0, 240, 255, 0.14); border-radius: 5px; background: rgba(0, 240, 255, 0.08); color: #8fe9f5; font-family: var(--cui-font-mono); font-size: 0.84em; }
+
+    .example { margin-bottom: 18px; }
+    .preview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 22px; border: 1px solid rgba(255, 255, 255, 0.07); border-bottom: 0; border-radius: 16px 16px 0 0; background: rgba(13, 17, 23, 0.55); }
+    .preview--block { display: block; }
+    .preview__label { width: 100%; margin: 0; color: var(--cui-muted); font-family: var(--cui-font-mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .stack { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; width: 100%; }
+    .demo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; width: 100%; }
+
+    .code { position: relative; margin: 0; padding: 16px 18px; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 0 0 16px 16px; background: #070a12; color: #c9d4e5; font-family: var(--cui-font-mono); font-size: 0.75rem; line-height: 1.72; overflow-x: auto; white-space: pre; tab-size: 2; }
+    .code code { background: none; border: 0; padding: 0; color: inherit; font: inherit; }
+    .preview .code { margin-top: 8px; border-radius: 12px; }
+    .copy { position: absolute; top: 10px; right: 10px; padding: 5px 10px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 7px; background: rgba(22, 27, 34, 0.92); color: var(--cui-muted); font-family: var(--cui-font-mono); font-size: 0.62rem; cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease; }
+    .copy:hover { color: var(--cui-cyan); border-color: rgba(0, 240, 255, 0.4); }
+    .copy.is-done { color: var(--cui-green); border-color: rgba(61, 245, 165, 0.4); }
+
+    .progress-demo { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 580px; }
+    .progress-demo__row { display: flex; flex-direction: column; gap: 6px; }
+    .progress-demo__row > span { display: flex; justify-content: space-between; color: var(--cui-muted); font-family: var(--cui-font-mono); font-size: 0.7rem; }
+    .progress-demo__row > span b:last-child { color: var(--cui-cyan); }
+    .swatch { padding: 14px 18px; border-radius: 12px; background: rgba(0, 240, 255, 0.08); font-weight: 600; }
+
+    .demo-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 64px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.07); color: var(--cui-muted); font-size: 0.8rem; }
+    .demo-footer a { color: var(--cui-cyan); font-weight: 600; text-decoration: none; }
+    .demo-footer a:hover { text-decoration: underline; }
+
+    @keyframes hero-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+
+    @media (max-width: 980px) {
+      .demo { grid-template-columns: 1fr; }
+      .side { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 14px; height: auto; padding: 14px 18px; overflow: visible; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+      .side > .cui-badge { margin-left: auto; }
+      .side__nav { flex-direction: row; flex-wrap: nowrap; order: 5; width: 100%; margin: 0; padding-bottom: 2px; overflow-x: auto; }
+      .side__nav a { padding: 7px 10px; font-size: 0.8rem; white-space: nowrap; }
+      .side__nav a::before { display: none; }
+      .side__foot { display: none; }
+      .main { padding-bottom: 56px; }
+      .doc { padding-top: 34px; scroll-margin-top: 10px; }
+    }
+    @media (max-width: 560px) {
+      .hero__actions .cui-btn { width: 100%; }
+      .preview { padding: 16px; }
+      .code { font-size: 0.7rem; padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero__dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+  <div class="demo-bg" aria-hidden="true"></div>
+
+  <div class="demo">
+    <!-- ===================== KENAR ÇUBUĞU ===================== -->
+    <aside class="side">
+      <a class="side__brand" href="#ust" aria-label="Corenya UI ana sayfa">
+        <span class="side__logo" aria-hidden="true">CU</span>
+        <span>Corenya <b>UI</b></span>
+      </a>
+      <span class="cui-badge cui-badge--cyan">v1.0.0</span>
+      <nav class="side__nav" aria-label="Bileşenler">
+        <a href="#baslarken" class="is-active">Başlarken</a>
+        <a href="#butonlar">Butonlar</a>
+        <a href="#rozetler">Rozetler</a>
+        <a href="#kartlar">Kartlar</a>
+        <a href="#formlar">Formlar</a>
+        <a href="#sekmeler">Sekmeler</a>
+        <a href="#diyalog-toast">Diyalog &amp; Toast</a>
+        <a href="#uyari-ilerleme">Uyarı &amp; İlerleme</a>
+        <a href="#tablo-avatar">Tablo &amp; Avatar</a>
+        <a href="#iskelet">İskelet</a>
+        <a href="#yardimcilar">Yardımcılar</a>
+      </nav>
+      <div class="side__foot">
+        <a href="https://github.com/rushflex/corenya-ui" target="_blank" rel="noopener">GitHub'da aç ↗</a>
+        <p>MIT · 0 bağımlılık</p>
+      </div>
+    </aside>
+
+    <!-- ===================== ANA İÇERİK ===================== -->
+    <main class="main" id="icerik">
+      <header class="hero" id="ust">
+        <p class="hero__eyebrow"><span class="hero__dot" aria-hidden="true"></span>CSS + JS bileşen kütüphanesi</p>
+        <h1><span class="cui-gradient-text">Corenya UI</span></h1>
+        <p class="hero__lead">
+          Neon cyberpunk estetiğiyle hazırlanmış, sıfır bağımlılıklı bileşen kütüphanesi.
+          Kopyala, yapıştır, kendi projene tak — build aracı yok, framework yok, sürpriz yok.
+        </p>
+        <div class="hero__actions">
+          <a class="cui-btn cui-btn--primary cui-btn--lg" href="#butonlar">
+            <span>Bileşenleri Keşfet</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="cui-btn cui-btn--ghost cui-btn--lg" href="https://github.com/rushflex/corenya-ui" target="_blank" rel="noopener">
+            <span>GitHub'da Aç</span><span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="hero__meta">
+          <span><b>v1.0.0</b> · MIT lisans</span>
+          <span><b>14</b> bileşen ailesi</span>
+          <span><b>0</b> bağımlılık</span>
+          <span><b>2</b> dosya: CSS + JS</span>
+        </div>
+      </header>
+
+      <!-- ===================== BAŞLARKEN ===================== -->
+      <section class="doc" id="baslarken" aria-labelledby="baslarken-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 00 ] // Başlarken</p>
+          <h2 id="baslarken-baslik">İki satırda kurulum</h2>
+          <p>Stili ve isteğe bağlı etkileşim dosyasını ekle, ardından <code>cui-</code> sınıflarını kullanmaya başla. Build adımı ya da paket yöneticisi gerekmez.</p>
+        </div>
+        <div class="example">
+          <div class="preview preview--block">
+            <div class="grid-2">
+              <div>
+                <p class="preview__label">1 · Yerel kullanım</p>
+                <pre class="code"><code>&lt;link rel="stylesheet" href="corenya-ui.css"&gt;
+&lt;script src="corenya-ui.js" defer&gt;&lt;/script&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+              </div>
+              <div>
+                <p class="preview__label">2 · CDN (jsDelivr)</p>
+                <pre class="code"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rushflex/corenya-ui@main/corenya-ui.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/rushflex/corenya-ui@main/corenya-ui.js" defer&gt;&lt;/script&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+              </div>
+            </div>
+          </div>
+          <pre class="code"><code>&lt;!-- İlk bileşenin: --&gt;
+&lt;button class="cui-btn cui-btn--primary"&gt;Başla&lt;/button&gt;
+&lt;a class="cui-btn cui-btn--outline" href="#"&gt;Daha fazla&lt;/a&gt;
+
+&lt;!-- İsteğe bağlı: yazı tipleri (yoksa sistem yazı tipleri kullanılır) --&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+        <div class="cui-alert">
+          <span class="cui-alert__icon" aria-hidden="true">i</span>
+          <div class="cui-alert__content"><span class="cui-alert__title">İpucu</span> Kütüphane global bir reset içermez; sadece <code>.cui-*</code> sınıfları ve <code>--cui-*</code> değişkenleriyle çalışır. Kendi sayfanın düzenini bozmaz.</div>
+        </div>
+      </section>
+
+      <!-- ===================== BUTONLAR ===================== -->
+      <section class="doc" id="butonlar" aria-labelledby="butonlar-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 01 ] // Butonlar</p>
+          <h2 id="butonlar-baslik">Butonlar</h2>
+          <p>Altı varyant, üç boyut, tam genişlik, ikon ve yükleniyor durumu. Tümü klavye odak halkasına ve <code>:disabled</code> durumuna sahip.</p>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <button class="cui-btn cui-btn--primary" type="button">Başla</button>
+            <button class="cui-btn cui-btn--secondary" type="button">İndir</button>
+            <button class="cui-btn cui-btn--outline" type="button">İncele</button>
+            <button class="cui-btn cui-btn--ghost" type="button">Vazgeç</button>
+            <button class="cui-btn cui-btn--danger" type="button">Sil</button>
+            <button class="cui-btn cui-btn--success" type="button">Onayla</button>
+          </div>
+          <div class="preview">
+            <button class="cui-btn cui-btn--primary cui-btn--sm" type="button">Küçük</button>
+            <button class="cui-btn cui-btn--primary" type="button">Normal</button>
+            <button class="cui-btn cui-btn--primary cui-btn--lg" type="button">Büyük</button>
+            <button class="cui-btn cui-btn--primary is-loading" type="button">Yükleniyor</button>
+            <button class="cui-btn cui-btn--ghost" type="button" disabled>Devre dışı</button>
+            <button class="cui-btn cui-btn--ghost cui-btn--icon" type="button" aria-label="Favorilere ekle" data-cui-tooltip="Favorilere ekle">★</button>
+          </div>
+          <div class="preview">
+            <button class="cui-btn cui-btn--primary cui-btn--block" type="button">Tam genişlik buton</button>
+          </div>
+          <pre class="code"><code>&lt;button class="cui-btn cui-btn--primary"&gt;Başla&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--secondary"&gt;İndir&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--outline"&gt;İncele&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--ghost"&gt;Vazgeç&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--danger"&gt;Sil&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--success"&gt;Onayla&lt;/button&gt;
+
+&lt;button class="cui-btn cui-btn--primary cui-btn--lg"&gt;Büyük&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--primary cui-btn--block"&gt;Tam genişlik&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--primary is-loading"&gt;Yükleniyor&lt;/button&gt;
+
+&lt;!-- İkon butonu + ipucu --&gt;
+&lt;button class="cui-btn cui-btn--ghost cui-btn--icon" aria-label="Favorilere ekle" data-cui-tooltip="Favorilere ekle"&gt;★&lt;/button&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== ROZETLER ===================== -->
+      <section class="doc" id="rozetler" aria-labelledby="rozetler-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 02 ] // Rozetler</p>
+          <h2 id="rozetler-baslik">Rozetler</h2>
+          <p>Etiketler, durumlar ve kategori işaretleri için hap biçimli rozetler.</p>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <span class="cui-badge cui-badge--cyan">Yeni</span>
+            <span class="cui-badge cui-badge--pink">Öne çıkan</span>
+            <span class="cui-badge cui-badge--violet">Beta</span>
+            <span class="cui-badge cui-badge--green">Tamamlandı</span>
+            <span class="cui-badge cui-badge--amber">Beklemede</span>
+            <span class="cui-badge cui-badge--red">Hata</span>
+            <span class="cui-badge cui-badge--outline">Taslak</span>
+          </div>
+          <pre class="code"><code>&lt;span class="cui-badge cui-badge--cyan"&gt;Yeni&lt;/span&gt;
+&lt;span class="cui-badge cui-badge--pink"&gt;Öne çıkan&lt;/span&gt;
+&lt;span class="cui-badge cui-badge--green"&gt;Tamamlandı&lt;/span&gt;
+&lt;span class="cui-badge cui-badge--outline"&gt;Taslak&lt;/span&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== KARTLAR ===================== -->
+      <section class="doc" id="kartlar" aria-labelledby="kartlar-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 03 ] // Kartlar</p>
+          <h2 id="kartlar-baslik">Kartlar</h2>
+          <p>Standart kart, üzerine gelince yükselen <code>cui-card--glow</code> ve üst kenarında neon çizgi bulunan <code>cui-card--featured</code>.</p>
+        </div>
+        <div class="example">
+          <div class="preview preview--block">
+            <div class="demo-cards">
+              <article class="cui-card cui-card--glow cui-card--featured">
+                <div class="cui-card__header">
+                  <div>
+                    <h3 class="cui-card__title">Neon Kart</h3>
+                    <p class="cui-card__subtitle">featured + glow</p>
+                  </div>
+                  <span class="cui-badge cui-badge--cyan">Yeni</span>
+                </div>
+                <div class="cui-card__body">
+                  <p>Kart gövdesi buraya gelir. Üzerine gelince hafifçe yükselir ve neon bir ışıma kazanır.</p>
+                </div>
+                <div class="cui-card__footer">
+                  <button class="cui-btn cui-btn--primary cui-btn--sm" type="button">Detaylar</button>
+                  <span class="cui-hint">2 dk okuma</span>
+                </div>
+              </article>
+              <article class="cui-card cui-card--glow">
+                <div class="cui-card__header">
+                  <div>
+                    <h3 class="cui-card__title">Sade Kart</h3>
+                    <p class="cui-card__subtitle">glow</p>
+                  </div>
+                </div>
+                <div class="cui-card__body">
+                  <p>Sadece <code>cui-card--glow</code> ile başlık, gövde ve alt bilgi yapısı minik bir kart.</p>
+                </div>
+                <div class="cui-card__footer">
+                  <span class="cui-badge cui-badge--green">Hazır</span>
+                  <span class="cui-badge cui-badge--outline">MIT</span>
+                </div>
+              </article>
+            </div>
+          </div>
+          <pre class="code"><code>&lt;article class="cui-card cui-card--glow cui-card--featured"&gt;
+  &lt;div class="cui-card__header"&gt;
+    &lt;div&gt;
+      &lt;h3 class="cui-card__title"&gt;Neon Kart&lt;/h3&gt;
+      &lt;p class="cui-card__subtitle"&gt;featured + glow&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;span class="cui-badge cui-badge--cyan"&gt;Yeni&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="cui-card__body"&gt;
+    &lt;p&gt;Kart gövdesi buraya gelir.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="cui-card__footer"&gt;
+    &lt;button class="cui-btn cui-btn--primary cui-btn--sm"&gt;Detaylar&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== FORMLAR ===================== -->
+      <section class="doc" id="formlar" aria-labelledby="formlar-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 04 ] // Formlar</p>
+          <h2 id="formlar-baslik">Formlar</h2>
+          <p>Metin alanları, seçim kutusu, metin alanı, anahtar, onay kutusu ve radyo butonları — hepsi klavye erişilebilir ve neon odak halkalı.</p>
+        </div>
+        <div class="example">
+          <div class="preview preview--block">
+            <div class="stack">
+              <div class="grid-2">
+                <div class="cui-field">
+                  <label class="cui-label" for="demo-ad">Ad Soyad</label>
+                  <input class="cui-input" id="demo-ad" type="text" placeholder="Rush Flex" autocomplete="name">
+                </div>
+                <div class="cui-field">
+                  <label class="cui-label" for="demo-mail">E-posta</label>
+                  <input class="cui-input is-invalid" id="demo-mail" type="email" value="rushflex@example" aria-invalid="true" aria-describedby="demo-mail-hint">
+                  <p class="cui-hint cui-hint--error" id="demo-mail-hint">Geçerli bir e-posta adresi gir.</p>
+                </div>
+                <div class="cui-field">
+                  <label class="cui-label" for="demo-konu">Konu</label>
+                  <select class="cui-select" id="demo-konu">
+                    <option>Proje teklifi</option>
+                    <option>İş birliği</option>
+                    <option>Soru &amp; destek</option>
+                    <option>Sadece merhaba</option>
+                  </select>
+                </div>
+                <div class="cui-field">
+                  <label class="cui-label" for="demo-web">Web sitesi</label>
+                  <input class="cui-input" id="demo-web" type="url" placeholder="https://ornek.com">
+                  <p class="cui-hint">İsteğe bağlı — varsa ekle.</p>
+                </div>
+                <div class="cui-field" style="grid-column: 1 / -1;">
+                  <label class="cui-label" for="demo-mesaj">Mesaj</label>
+                  <textarea class="cui-textarea" id="demo-mesaj" placeholder="Merhaba, birlikte çalışmak istiyorum..."></textarea>
+                </div>
+              </div>
+              <div class="row">
+                <label class="cui-switch"><input type="checkbox" checked><span class="cui-switch__track"></span><span>Bildirimleri aç</span></label>
+                <label class="cui-check"><input type="checkbox" checked><span class="cui-check__box"></span><span>Şartları kabul ediyorum</span></label>
+                <label class="cui-check"><input type="checkbox"><span class="cui-check__box"></span><span>Bültene abone ol</span></label>
+              </div>
+              <div class="row">
+                <label class="cui-radio"><input type="radio" name="demo-plan" checked><span class="cui-radio__dot"></span><span>Aylık plan</span></label>
+                <label class="cui-radio"><input type="radio" name="demo-plan"><span class="cui-radio__dot"></span><span>Yıllık plan</span></label>
+                <label class="cui-radio"><input type="radio" name="demo-plan" disabled><span class="cui-radio__dot"></span><span>Kurumsal (yakında)</span></label>
+              </div>
+            </div>
+          </div>
+          <pre class="code"><code>&lt;div class="cui-field"&gt;
+  &lt;label class="cui-label" for="ad"&gt;Ad Soyad&lt;/label&gt;
+  &lt;input class="cui-input" id="ad" type="text" placeholder="Rush Flex"&gt;
+  &lt;p class="cui-hint"&gt;Yardımcı metin.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;!-- Hatalı alan --&gt;
+&lt;input class="cui-input is-invalid" type="email" aria-invalid="true"&gt;
+&lt;p class="cui-hint cui-hint--error"&gt;Geçerli bir e-posta adresi gir.&lt;/p&gt;
+
+&lt;!-- Anahtar --&gt;
+&lt;label class="cui-switch"&gt;
+  &lt;input type="checkbox" checked&gt;
+  &lt;span class="cui-switch__track"&gt;&lt;/span&gt;
+  &lt;span&gt;Bildirimleri aç&lt;/span&gt;
+&lt;/label&gt;
+
+&lt;!-- Onay kutusu --&gt;
+&lt;label class="cui-check"&gt;
+  &lt;input type="checkbox"&gt;
+  &lt;span class="cui-check__box"&gt;&lt;/span&gt;
+  &lt;span&gt;Şartları kabul ediyorum&lt;/span&gt;
+&lt;/label&gt;
+
+&lt;!-- Radyo --&gt;
+&lt;label class="cui-radio"&gt;
+  &lt;input type="radio" name="plan" checked&gt;
+  &lt;span class="cui-radio__dot"&gt;&lt;/span&gt;
+  &lt;span&gt;Aylık plan&lt;/span&gt;
+&lt;/label&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== SEKMELER ===================== -->
+      <section class="doc" id="sekmeler" aria-labelledby="sekmeler-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 05 ] // Sekmeler</p>
+          <h2 id="sekmeler-baslik">Sekmeler</h2>
+          <p><code>corenya-ui.js</code> yüklendiğinde <code>data-cui-tabs</code> taşıyan her sekme grubu otomatik çalışır. Ok tuşları, Home ve End desteklenir.</p>
+        </div>
+        <div class="example">
+          <div class="preview preview--block">
+            <div class="cui-tabs" data-cui-tabs role="tablist" aria-label="Corenya UI örneği">
+              <button class="cui-tab" type="button" role="tab" id="demo-tab-1" aria-controls="demo-panel-1" aria-selected="true">Genel Bakış</button>
+              <button class="cui-tab" type="button" role="tab" id="demo-tab-2" aria-controls="demo-panel-2">Kullanım</button>
+              <button class="cui-tab" type="button" role="tab" id="demo-tab-3" aria-controls="demo-panel-3">SSS</button>
+            </div>
+            <div class="cui-tab-panel" id="demo-panel-1" role="tabpanel" aria-labelledby="demo-tab-1">
+              <p>Corenya UI, tek bir CSS dosyasıyla çalışır; isteğe bağlı JS dosyası yalnızca sekmeler, diyaloglar ve toast bildirimleri için gerekir. Renkler <code>--cui-*</code> değişkenleriyle tek yerden değiştirilir.</p>
+            </div>
+            <div class="cui-tab-panel" id="demo-panel-2" role="tabpanel" aria-labelledby="demo-tab-2" hidden>
+              <p>Sekme grubunu kopyalamak için <code>data-cui-tabs</code> taşıyan kapsayıcıya <code>role="tab"</code> butonları ve <code>aria-controls</code> ile eşleşen <code>cui-tab-panel</code> panelleri ekle. İlk seçili butona <code>aria-selected="true"</code> ver.</p>
+            </div>
+            <div class="cui-tab-panel" id="demo-panel-3" role="tabpanel" aria-labelledby="demo-tab-3" hidden>
+              <p>JavaScript gerekli mi? Sadece sekmeler, diyaloglar ve toast bildirimleri için. Butonlar, kartlar, formlar, rozetler, tablolar ve iskeletler saf CSS ile çalışır.</p>
+            </div>
+          </div>
+          <pre class="code"><code>&lt;div class="cui-tabs" data-cui-tabs role="tablist" aria-label="Sekmeler"&gt;
+  &lt;button class="cui-tab" type="button" role="tab" id="tab-1"
+          aria-controls="panel-1" aria-selected="true"&gt;Genel Bakış&lt;/button&gt;
+  &lt;button class="cui-tab" type="button" role="tab" id="tab-2"
+          aria-controls="panel-2"&gt;Kullanım&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class="cui-tab-panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1"&gt;
+  &lt;p&gt;İlk sekmenin içeriği.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="cui-tab-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden&gt;
+  &lt;p&gt;İkinci sekmenin içeriği.&lt;/p&gt;
+&lt;/div&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== DİYALOG & TOAST ===================== -->
+      <section class="doc" id="diyalog-toast" aria-labelledby="diyalog-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 06 ] // Diyalog &amp; Toast</p>
+          <h2 id="diyalog-baslik">Diyalog ve Toast</h2>
+          <p>Yerel <code>&lt;dialog&gt;</code> tabanlı, ESC ve arka plan tıklamasıyla kapanan modern diyaloglar; sağ altta yığılan, ilerleme çizgili toast bildirimleri. Toast'lar için JavaScript'e gerek yok — <code>data-cui-toast</code> yeter.</p>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <button class="cui-btn cui-btn--primary" type="button" data-cui-dialog-open="demo-dialog">Diyaloğu Aç</button>
+            <button class="cui-btn cui-btn--success" type="button" data-cui-toast="Profil kaydedildi." data-cui-toast-title="Başarılı" data-cui-toast-variant="success">Başarı Toast'ı</button>
+            <button class="cui-btn cui-btn--secondary" type="button" data-cui-toast="Bir şeyler ters gitti. Tekrar dene." data-cui-toast-title="Hata" data-cui-toast-variant="error">Hata Toast'ı</button>
+            <button class="cui-btn cui-btn--ghost" type="button" data-cui-toast="Yeni sürüm yayında: v1.0.0" data-cui-toast-title="Bilgi" data-cui-toast-variant="info">Bilgi Toast'ı</button>
+          </div>
+          <pre class="code"><code>&lt;!-- Diyalog açma / kapatma --&gt;
+&lt;button class="cui-btn cui-btn--primary" data-cui-dialog-open="benim-dialogum"&gt;Aç&lt;/button&gt;
+&lt;button class="cui-btn cui-btn--ghost" data-cui-dialog-close&gt;Kapat&lt;/button&gt;
+
+&lt;!-- Toast: veri öznitelikleriyle --&gt;
+&lt;button class="cui-btn cui-btn--success"
+        data-cui-toast="Profil kaydedildi."
+        data-cui-toast-title="Başarılı"
+        data-cui-toast-variant="success"&gt;Kaydet&lt;/button&gt;
+
+&lt;!-- Toast: JavaScript API'siyle --&gt;
+&lt;script&gt;
+  CUI.toast({
+    title: "Başarılı",
+    message: "Profil kaydedildi.",
+    variant: "success",   // success | error | warning | info
+    duration: 4000         // ms; 0 = otomatik kapanmaz
+  });
+&lt;/script&gt;
+
+&lt;!-- Diyalog işaretlemesi --&gt;
+&lt;dialog class="cui-dialog" id="benim-dialogum" aria-labelledby="dlg-baslik"&gt;
+  &lt;div class="cui-dialog__header"&gt;
+    &lt;h2 class="cui-dialog__title" id="dlg-baslik"&gt;Başlık&lt;/h2&gt;
+    &lt;button class="cui-dialog__close" type="button" data-cui-dialog-close aria-label="Kapat"&gt;✕&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="cui-dialog__body"&gt;&lt;p&gt;Diyalog içeriği.&lt;/p&gt;&lt;/div&gt;
+  &lt;div class="cui-dialog__footer"&gt;
+    &lt;button class="cui-btn cui-btn--ghost" type="button" data-cui-dialog-close&gt;Vazgeç&lt;/button&gt;
+    &lt;button class="cui-btn cui-btn--primary" type="button" data-cui-dialog-close&gt;Onayla&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/dialog&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== UYARI & İLERLEME ===================== -->
+      <section class="doc" id="uyari-ilerleme" aria-labelledby="uyari-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 07 ] // Uyarı &amp; İlerleme</p>
+          <h2 id="uyari-baslik">Uyarı kutuları ve ilerleme çubukları</h2>
+          <p>Dört renk varyantlı uyarılar; cyan, pembe, yeşil ve amber tonlarında ilerleme çubukları.</p>
+        </div>
+        <div class="example">
+          <div class="preview preview--block">
+            <div class="stack">
+              <div class="cui-alert">
+                <span class="cui-alert__icon" aria-hidden="true">i</span>
+                <div class="cui-alert__content"><span class="cui-alert__title">Bilgi</span> Yeni sürüm yayınlandı: <strong>Corenya UI v1.0.0</strong>.</div>
+              </div>
+              <div class="cui-alert cui-alert--success">
+                <span class="cui-alert__icon" aria-hidden="true">✓</span>
+                <div class="cui-alert__content"><span class="cui-alert__title">Başarılı</span> Değişiklikler kaydedildi ve yayına alındı.</div>
+              </div>
+              <div class="cui-alert cui-alert--warning">
+                <span class="cui-alert__icon" aria-hidden="true">!</span>
+                <div class="cui-alert__content"><span class="cui-alert__title">Dikkat</span> Bu işlem geri alınamaz. Devam etmek istediğinden emin ol.</div>
+              </div>
+              <div class="cui-alert cui-alert--danger">
+                <span class="cui-alert__icon" aria-hidden="true">✕</span>
+                <div class="cui-alert__content"><span class="cui-alert__title">Hata</span> Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.</div>
+              </div>
+              <div class="progress-demo">
+                <div class="progress-demo__row">
+                  <span><b>Proje tamamlandı</b><b>%68</b></span>
+                  <div class="cui-progress" role="progressbar" aria-label="Proje tamamlandı" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"><div class="cui-progress__bar" style="width: 68%"></div></div>
+                </div>
+                <div class="progress-demo__row">
+                  <span><b>İnce ayar</b><b>%42</b></span>
+                  <div class="cui-progress cui-progress--pink" role="progressbar" aria-label="İnce ayar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"><div class="cui-progress__bar" style="width: 42%"></div></div>
+                </div>
+                <div class="progress-demo__row">
+                  <span><b>Testler</b><b>%91</b></span>
+                  <div class="cui-progress cui-progress--green cui-progress--sm" role="progressbar" aria-label="Testler" aria-valuenow="91" aria-valuemin="0" aria-valuemax="100"><div class="cui-progress__bar" style="width: 91%"></div></div>
+                </div>
+                <div class="progress-demo__row">
+                  <span><b>İndirme</b><b>%25</b></span>
+                  <div class="cui-progress cui-progress--amber cui-progress--lg" role="progressbar" aria-label="İndirme" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"><div class="cui-progress__bar" style="width: 25%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <pre class="code"><code>&lt;div class="cui-alert cui-alert--success"&gt;
+  &lt;span class="cui-alert__icon" aria-hidden="true"&gt;✓&lt;/span&gt;
+  &lt;div class="cui-alert__content"&gt;
+    &lt;span class="cui-alert__title"&gt;Başarılı&lt;/span&gt;
+    Değişiklikler kaydedildi.
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;!-- Varyantlar: cui-alert--success, --warning, --danger (varsayılan: bilgi) --&gt;
+
+&lt;div class="cui-progress cui-progress--pink" role="progressbar"
+     aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"&gt;
+  &lt;div class="cui-progress__bar" style="width: 42%"&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;!-- Ek sınıflar: cui-progress--sm, --lg, --green, --amber --&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== TABLO & AVATAR ===================== -->
+      <section class="doc" id="tablo-avatar" aria-labelledby="tablo-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 08 ] // Tablo &amp; Avatar</p>
+          <h2 id="tablo-baslik">Tablolar ve avatarlar</h2>
+          <p>Yatay kaydırmalı neon tablo ve baş harfli, renk varyantlı avatarlar. <code>cui-avatar-group</code> ile üst üste binen ekip görünümü.</p>
+        </div>
+        <div class="example">
+          <div class="preview preview--block">
+            <div class="stack">
+              <div class="row">
+                <span class="cui-avatar cui-avatar--sm" aria-hidden="true">RF</span>
+                <span class="cui-avatar" aria-hidden="true">RF</span>
+                <span class="cui-avatar cui-avatar--cyan cui-avatar--lg" aria-hidden="true">CY</span>
+                <span class="cui-avatar cui-avatar--pink cui-avatar--ring" aria-hidden="true">NV</span>
+                <span class="cui-avatar cui-avatar--green" aria-hidden="true">UI</span>
+                <span class="cui-avatar cui-avatar--amber" aria-hidden="true">JS</span>
+                <span class="cui-avatar-group" aria-label="Ekip: RF, CY, NV, +3">
+                  <span class="cui-avatar cui-avatar--sm" aria-hidden="true">RF</span>
+                  <span class="cui-avatar cui-avatar--sm cui-avatar--cyan" aria-hidden="true">CY</span>
+                  <span class="cui-avatar cui-avatar--sm cui-avatar--pink" aria-hidden="true">NV</span>
+                  <span class="cui-avatar cui-avatar--sm cui-avatar--green" aria-hidden="true">+3</span>
+                </span>
+              </div>
+              <div class="cui-table-wrap">
+                <table class="cui-table">
+                  <caption class="cui-sr-only">Corenya UI bileşen durumları</caption>
+                  <thead>
+                    <tr><th scope="col">Bileşen</th><th scope="col">Sınıf</th><th scope="col">Durum</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Buton</td><td class="cui-mono">.cui-btn--primary</td><td><span class="cui-badge cui-badge--green">Hazır</span></td></tr>
+                    <tr><td>Kart</td><td class="cui-mono">.cui-card--glow</td><td><span class="cui-badge cui-badge--green">Hazır</span></td></tr>
+                    <tr><td>Diyalog</td><td class="cui-mono">.cui-dialog</td><td><span class="cui-badge cui-badge--cyan">JS gerekli</span></td></tr>
+                    <tr><td>Toast</td><td class="cui-mono">.cui-toast</td><td><span class="cui-badge cui-badge--cyan">JS gerekli</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <pre class="code"><code>&lt;span class="cui-avatar cui-avatar--cyan"&gt;CY&lt;/span&gt;
+&lt;span class="cui-avatar cui-avatar--lg cui-avatar--ring"&gt;RF&lt;/span&gt;
+
+&lt;span class="cui-avatar-group" aria-label="Ekip"&gt;
+  &lt;span class="cui-avatar cui-avatar--sm"&gt;RF&lt;/span&gt;
+  &lt;span class="cui-avatar cui-avatar--sm cui-avatar--pink"&gt;NV&lt;/span&gt;
+  &lt;span class="cui-avatar cui-avatar--sm cui-avatar--green"&gt;+3&lt;/span&gt;
+&lt;/span&gt;
+
+&lt;div class="cui-table-wrap"&gt;
+  &lt;table class="cui-table"&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Bileşen&lt;/th&gt;&lt;th&gt;Durum&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;td&gt;Buton&lt;/td&gt;&lt;td&gt;&lt;span class="cui-badge cui-badge--green"&gt;Hazır&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== İSKELET ===================== -->
+      <section class="doc" id="iskelet" aria-labelledby="iskelet-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 09 ] // İskelet</p>
+          <h2 id="iskelet-baslik">İskelet yükleyici</h2>
+          <p>İçerik yüklenirken düzenin zıplamasını engelleyen parıldayan yer tutucular.</p>
+        </div>
+        <div class="example">
+          <div class="preview preview--block">
+            <div style="display: flex; gap: 14px; align-items: center; max-width: 540px;">
+              <div class="cui-skeleton cui-skeleton--circle"></div>
+              <div style="flex: 1;">
+                <div class="cui-skeleton cui-skeleton--title"></div>
+                <div class="cui-skeleton cui-skeleton--text cui-skeleton--block"></div>
+                <div class="cui-skeleton cui-skeleton--text" style="width: 72%;"></div>
+              </div>
+            </div>
+            <div class="row" style="max-width: 540px; margin-top: 22px;">
+              <div class="cui-skeleton cui-skeleton--btn"></div>
+              <div class="cui-skeleton cui-skeleton--btn" style="width: 96px;"></div>
+              <div class="cui-skeleton cui-skeleton--text" style="flex: 1; min-width: 80px; margin: 0;"></div>
+            </div>
+          </div>
+          <pre class="code"><code>&lt;div class="cui-skeleton cui-skeleton--circle"&gt;&lt;/div&gt;
+&lt;div class="cui-skeleton cui-skeleton--title"&gt;&lt;/div&gt;
+&lt;div class="cui-skeleton cui-skeleton--text cui-skeleton--block"&gt;&lt;/div&gt;
+&lt;div class="cui-skeleton cui-skeleton--text" style="width: 72%"&gt;&lt;/div&gt;
+&lt;div class="cui-skeleton cui-skeleton--btn"&gt;&lt;/div&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <!-- ===================== YARDIMCILAR ===================== -->
+      <section class="doc" id="yardimcilar" aria-labelledby="yardimcilar-baslik">
+        <div class="doc__head">
+          <p class="doc__eyebrow">[ 10 ] // Yardımcılar</p>
+          <h2 id="yardimcilar-baslik">Yardımcı sınıflar</h2>
+          <p>Gradyan metin, neon ışıma, tek aralıklı yazı, soluk metin ve ekran okuyucular için gizli metin.</p>
+        </div>
+        <div class="example">
+          <div class="preview">
+            <p class="cui-gradient-text" style="margin: 0; font-family: var(--cui-font-display); font-weight: 700; font-size: 1.7rem;">Neon gradyan yazı</p>
+            <span class="cui-mono" style="color: #7cf2c3;">const neon = true;</span>
+            <span class="cui-muted">Soluk açıklama metni</span>
+            <span class="swatch cui-glow" data-cui-tooltip="cui-glow">cui-glow</span>
+            <span class="swatch cui-glow--pink" data-cui-tooltip="cui-glow--pink">cui-glow--pink</span>
+          </div>
+          <pre class="code"><code>&lt;span class="cui-gradient-text"&gt;Neon gradyan yazı&lt;/span&gt;
+&lt;span class="cui-mono"&gt;const neon = true;&lt;/span&gt;
+&lt;span class="cui-muted"&gt;Soluk açıklama metni&lt;/span&gt;
+&lt;div class="cui-glow"&gt;Işıyan kutu&lt;/div&gt;
+&lt;span class="cui-sr-only"&gt;Sadece ekran okuyucular duyar&lt;/span&gt;</code><button class="copy" type="button" data-copy>Kopyala</button></pre>
+        </div>
+      </section>
+
+      <footer class="demo-footer">
+        <span><strong>Corenya UI</strong> v1.0.0 · MIT lisans · Rush Flex tarafından ⚡ ile yapıldı.</span>
+        <span><a href="https://github.com/rushflex/corenya-ui" target="_blank" rel="noopener">GitHub</a> · <a href="https://rushflex.github.io/rushflex-portfolio/" target="_blank" rel="noopener">Portfolyo ↗</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ===================== DEMO DİYALOĞU ===================== -->
+  <dialog class="cui-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
+    <div class="cui-dialog__header">
+      <h2 class="cui-dialog__title" id="demo-dialog-title">Yayına hazır mısın?</h2>
+      <button class="cui-dialog__close" type="button" data-cui-dialog-close aria-label="Kapat">✕</button>
+    </div>
+    <div class="cui-dialog__body">
+      <p>Bu bir <code>dialog.cui-dialog</code> örneği. <strong>ESC</strong> tuşu, arka plan tıklaması veya kapat butonu ile kapanır; açıldığında odak diyaloğun içine hapsolur.</p>
+    </div>
+    <div class="cui-dialog__footer">
+      <button class="cui-btn cui-btn--ghost" type="button" data-cui-dialog-close>Vazgeç</button>
+      <button class="cui-btn cui-btn--primary" type="button" data-cui-dialog-close data-cui-toast="Harika! İşlem onaylandı." data-cui-toast-title="Tamamlandı" data-cui-toast-variant="success">Onayla</button>
+    </div>
+  </dialog>
+
+  <script src="corenya-ui.js"></script>
+  <script>
+    /* Demo sayfasına özel: kopyalama butonları ve kenar çubuğu vurgusu */
+    (function () {
+      'use strict';
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+        }
+        return legacyCopy(text);
+      }
+      function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+          var area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          try { document.execCommand('copy'); resolve(); } catch (err) { reject(err); }
+          document.body.removeChild(area);
+        });
+      }
+
+      document.addEventListener('click', function (event) {
+        var btn = event.target.closest ? event.target.closest('[data-copy]') : null;
+        if (!btn) return;
+        var pre = btn.closest('pre.code');
+        var codeEl = pre ? pre.querySelector('code') : null;
+        if (!codeEl) return;
+        var original = btn.textContent;
+        copyText(codeEl.textContent).then(function () {
+          btn.textContent = 'Kopyalandı ✓';
+          btn.classList.add('is-done');
+          window.setTimeout(function () { btn.textContent = original; btn.classList.remove('is-done'); }, 1600);
+        }).catch(function () {
+          btn.textContent = 'Kopyalanamadı';
+          window.setTimeout(function () { btn.textContent = original; }, 1600);
+        });
+      });
+
+      /* Kenar çubuğu: görünür bölüme göre aktif bağlantı */
+      var links = Array.prototype.slice.call(document.querySelectorAll('.side__nav a'));
+      var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+      if ('IntersectionObserver' in window && sections.length) {
+        var spy = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            links.forEach(function (link) {
+              link.classList.toggle('is-active', link.getAttribute('href') === '#' + entry.target.id);
+            });
+          });
+        }, { rootMargin: '-15% 0px -75% 0px', threshold: 0 });
+        sections.forEach(function (section) { spy.observe(section); });
+      }
+    })();
+  </script>
+</body>
+</html>
